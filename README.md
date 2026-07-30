@@ -1,5 +1,7 @@
 # LangBot Lark Card Patch
 
+[English](README.md) | [中文](README.zh-CN.md)
+
 Customizes the Feishu/Lark **streaming-reply card** in [LangBot](https://github.com/langbot-app/LangBot)
 by overlaying a patched `lark.py` into the LangBot Docker container — no custom
 image build required. It makes two changes to every streaming card:
