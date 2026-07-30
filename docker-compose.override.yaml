@@ -1,0 +1,10 @@
+# Overlay onto upstream LangBot docker-compose.yaml.
+# Mounts the patched lark.py over the in-container original to strip the
+# "LangBot" header from streaming-reply cards.
+#
+# In-container path is fixed by upstream Dockerfile:
+#   WORKDIR /app + COPY . .  ->  /app/src/langbot/pkg/platform/sources/lark.py
+services:
+  langbot:
+    volumes:
+      - ./patches/lark.py:/app/src/langbot/pkg/platform/sources/lark.py:ro

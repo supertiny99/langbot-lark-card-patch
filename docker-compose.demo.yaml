@@ -1,0 +1,39 @@
+# =============================================================================
+# docker-compose.demo.yaml — standalone demo of LangBot + this card patch.
+#
+# A COMPLETE, self-contained compose: it defines the langbot service AND
+# inlines the patched-file mount, so you can try the patch end-to-end without
+# an existing LangBot deployment:
+#
+#   docker pull rockchin/langbot:v4.10.5                 # 1. fetch the pinned image
+#   bash tools/regen-lark-patch.sh v4.10.5               # 2. generate patches/lark.py from it
+#   docker compose -f docker-compose.demo.yaml up -d     # 3. run LangBot with the patch
+#
+# For production, prefer docker-compose.override.yaml layered onto LangBot's
+# official compose instead (see README § "Deploy to server").
+#
+# ⚠️  VERSION COUPLING — the patcher regex was written against LangBot v4.10.5.
+#     The image is pinned to that version below. If `rockchin/langbot:v4.10.5`
+#     is unavailable on Docker Hub, switch to `:latest` BUT verify the version
+#     (see README § "Version coupling"). On any other version the regen
+#     dry-run fails loud and patches/lark.py is left untouched — the container
+#     will NOT start until you regenerate successfully.
+# =============================================================================
+services:
+  langbot:
+    image: rockchin/langbot:v4.10.5          # patch tested against v4.10.5
+    container_name: langbot
+    restart: on-failure
+    environment:
+      TZ: Asia/Shanghai
+      # Box-runtime env (BOX__LOCAL__*) intentionally omitted — it belongs to
+      # newer LangBot releases and is unrelated to this card patch.
+    ports:
+      - "5300:5300"             # WebUI / webhook
+      # - "2280-2285:2280-2285"  # platform reverse adapters — uncomment if needed
+    volumes:
+      - ./data:/app/data                                                       # LangBot data / config
+      - ./patches/lark.py:/app/src/langbot/pkg/platform/sources/lark.py:ro     # THE PATCH (read-only)
+# NOTE: always run `bash tools/regen-lark-patch.sh v4.10.5` BEFORE `up` so that
+# ./patches/lark.py exists. Without it, Docker bind-mounts an empty directory
+# over lark.py and LangBot crashes on boot.

@@ -1,0 +1,9 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Generated patch target — created on the deploy host by tools/regen-lark-patch.sh
+patches/
+
+# macOS
+.DS_Store
